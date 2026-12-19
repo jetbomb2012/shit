@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>古堡六宮格｜申訴・爆料・審案平台（marus 六站改寫版）</title>
+<style>
+:root{--bg:#0d1020;--card:#171b31;--gold:#d4af37;--txt:#e8e6da;--mut:#9aa0b5;--acc:#7fb069;--line:#333a5e}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--txt);font-family:"Noto Sans TC",system-ui,sans-serif;line-height:1.7}
+header{padding:1.6rem 1rem .6rem;text-align:center}
+h1{color:var(--gold);margin:.2em 0;font-size:1.7rem}
+h2{color:var(--gold);border-bottom:1px solid var(--line);padding-bottom:.3em}
+main{max-width:980px;margin:auto;padding:0 1rem 3rem}
+.card{background:var(--card);border:1px solid #262c4a;border-radius:12px;padding:1rem 1.2rem;margin:.8rem 0}
+input,select,textarea{width:100%;background:#0f1326;color:var(--txt);border:1px solid var(--line);border-radius:8px;padding:.7rem;margin:.3rem 0;font-size:1rem}
+button.act{background:var(--gold);color:#141414;border:0;border-radius:8px;padding:.7rem 1.4rem;font-weight:700;cursor:pointer;font-size:1rem;min-height:48px}
+button.act:disabled{opacity:.4;cursor:not-allowed}
+a{color:#9fc5ff}.mut{color:var(--mut);font-size:.9em}
+.tag{display:inline-block;border:1px solid var(--acc);color:var(--acc);border-radius:4px;padding:0 .4em;font-size:.8em;margin-right:.4em}
+.tag.form{border-color:var(--mut);color:var(--mut)}
+label{display:block;margin:.4rem 0}
+.row{display:flex;gap:.6rem;flex-wrap:wrap}.row>*{flex:1;min-width:180px}
+
+/* 六宮格 */
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:.9rem;margin:1.2rem 0}
+.cell{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.25rem;
+  background:linear-gradient(160deg,#1b2040,#141830);border:1px solid var(--line);border-radius:16px;
+  padding:1.4rem .6rem;min-height:168px;cursor:pointer;text-align:center;color:var(--txt);
+  font-family:inherit;transition:border-color .15s,transform .15s;-webkit-tap-highlight-color:transparent}
+.cell:hover,.cell:focus-visible{border-color:var(--gold);outline:none}
+.cell:active{transform:scale(.98)}
+.cell .ico{font-size:2.4rem;line-height:1.1}
+.cell .name{font-size:1.15rem;font-weight:700;color:var(--gold)}
+.cell .sub{font-size:.88rem;color:var(--mut);line-height:1.45}
+.cell .badge{font-size:.75rem;border:1px solid var(--acc);color:var(--acc);border-radius:999px;padding:.05rem .6rem}
+@media(max-width:640px){
+  .grid{grid-template-columns:repeat(2,1fr);gap:.7rem}
+  .cell{min-height:150px;padding:1.1rem .45rem}
+  .cell .ico{font-size:2.1rem}
+  .cell .name{font-size:1.05rem}
+  h1{font-size:1.45rem}
+}
+section{display:none}section.on{display:block}
+.back{background:none;border:1px solid var(--line);color:var(--gold);border-radius:999px;
+  padding:.55rem 1.2rem;cursor:pointer;font-size:1rem;min-height:48px;margin:.4rem 0}
+.back:active{border-color:var(--gold)}
+</style></head><body>
+<header><div class="mut">28825252.xyz 古堡內網資源改寫版（未上線・待核准部署）</div>
+<h1>🏰 古堡六宮格</h1>
+<p>marus 六站集中一網站：申訴・爆料・審案<br>
+<span class="mut">全台申訴管道 133 筆（2026-12-19 查核官方來源）・僅 23 筆有公開信箱，其餘為官方表單制，不編造地址</span></p>
+<div class="card" style="max-width:640px;margin:auto">
+<b>會員登記發送：經 Google 驗證才許可，防濫用</b><br>
+<span id="authState" class="mut">目前狀態：未驗證（後端驗證未接通前，發送功能鎖定）</span><br>
+<a href="https://identity.28825252.xyz/auth/"><button class="act" type="button">以 Castle Identity（Google）驗證</button></a>
+<div class="mut">Google 只確認身分，入內與發送權由古堡決定；驗證完成後由後端開啟發送。</div></div>
+</header>
+
+<main>
+<!-- 六宮格首頁 -->
+<div id="home">
+<div class="grid" role="navigation" aria-label="marus 六站">
+  <button class="cell" data-go="judge">
+    <span class="ico">⚖️</span><span class="name">AI Justice</span>
+    <span class="sub">AI 主觀審案<br>法・理・情三維度分析</span>
+  </button>
+  <button class="cell" data-go="judge">
+    <span class="ico">📜</span><span class="name">AI Justice 2</span>
+    <span class="badge">已合併至 AI Justice</span>
+    <span class="sub">法條檢索・報告匯出<br>與 AI Justice 同一審案區</span>
+  </button>
+  <button class="cell" data-go="send">
+    <span class="ico">📣</span><span class="name">一鍵爆料</span>
+    <span class="sub">Whistleblow<br>會員登記發送申訴</span>
+  </button>
+  <button class="cell" data-go="appeal">
+    <span class="ico">📮</span><span class="name">爆料 Web</span>
+    <span class="sub">全台申訴管道查詢<br>133 筆分類名錄</span>
+  </button>
+  <button class="cell" data-go="judicial">
+    <span class="ico">🏛️</span><span class="name">Judicial AI</span>
+    <span class="sub">揭露司法官弊案<br>案例專欄・組織分析</span>
+  </button>
+  <button class="cell" data-go="rotat">
+    <span class="ico">🛡️</span><span class="name">Castle Rotat</span>
+    <span class="sub">古堡版權防護<br>原創指紋・證據封存</span>
+  </button>
+</div>
+<p class="mut" style="text-align:center">點格進入該站功能區。發送與 AI 分析待後端接通，驗證前鎖定，不假稱已開通。</p>
+</div>
+
+<section id="appeal"><button class="back" data-home>← 回六宮格</button>
+<h2>爆料 Web｜全台申訴管道分類查詢</h2>
+<div class="row"><input id="q" placeholder="搜尋機關／用途，如：檢察、消保、桃園">
+<select id="cat"><option value="">全部分類</option><option>中央部會</option><option>地方政府</option><option>司法檢調</option><option>消費者申訴</option><option>民意代表</option></select>
+<select id="kind"><option value="">全部管道</option><option value="mail">有公開信箱</option><option value="form">表單／專線制</option></select></div>
+<p class="mut" id="count"></p><div id="list"></div>
+<p class="mut">注意：多數地檢公開信箱為政風室檢舉貪瀆專用，一般陳情請走首長信箱表單，勿混用。監察院第7屆委員未到任，陳情受理登記、調查暫緩（2026-12-19 查核）。</p></section>
+
+<section id="send"><button class="back" data-home>← 回六宮格</button>
+<h2>一鍵爆料｜會員登記發送</h2>
+<div class="card"><label>申訴標題<input id="t" placeholder="例：檢舉○○機關違法失職"></label>
+<label>申訴內容<textarea id="body" rows="8" placeholder="事實、時間、地點、證據說明"></textarea></label>
+<label>收件機關（僅列有公開信箱者；表單制機關請至「爆料 Web」查詢頁點官方表單）<select id="rcpt" multiple size="8"></select></label>
+<p class="mut">發送須先經 Google 驗證（見頁首）。未驗證前可先「存草稿」於本機瀏覽器；正式發送由古堡後端寄出並留紀錄，防濫用。</p>
+<button class="act" onclick="draft()">存草稿（本機）</button>
+<button class="act" id="sendBtn" disabled title="待 Google 驗證後端接通">登記發送（待驗證開通）</button>
+<span id="draftMsg" class="mut"></span></div></section>
+
+<section id="judge"><button class="back" data-home>← 回六宮格</button>
+<h2>AI Justice／AI Justice 2（合併）｜AI 主觀審案</h2>
+<div class="card"><label>案件標題<input id="jt"></label>
+<label>案件類型<select id="jtype"><option>民事</option><option>刑事</option><option>行政</option><option>勞動</option><option>司法官弊案</option></select></label>
+<label>案件事實陳述<textarea id="jf" rows="6"></textarea></label>
+<button class="act" disabled title="待接古堡內網 AI 後端">送 AI 分析（待接內網後端）</button>
+<p class="mut">法、理、情三維度分析，僅供參考，不構成正式法律意見。舊站僅前端殼、無後端；改寫版預留接古堡內網 AI 服務，部署核准後接通。AI Justice 2 之法條檢索、報告匯出併入本區。</p></div></section>
+
+<section id="judicial"><button class="back" data-home>← 回六宮格</button>
+<h2>Judicial AI｜揭露司法官弊案</h2>
+<div class="card"><b>王宗堂案特別專欄</b>（舊站內容主軸）<p class="mut">舊站以司法官揭弊案例、組織結構分析為主，內容多為靜態展示。改寫版保留專欄入口，案例全文待自備份 bundle 逐篇抽取校訂後上架；揭弊申訴請用「一鍵爆料」登記發送，轉廉政署／地檢政風信箱。</p></div></section>
+
+<section id="rotat"><button class="back" data-home>← 回六宮格</button>
+<h2>Castle Rotat｜古堡版權防護</h2>
+<div class="card">原創證據封存：內容 SHA-256 指紋、時間戳、浮水印、反爬蟲。<p class="mut">舊站為登入牆＋指紋清單展示殼。改寫版併入本平台：登入改走 Castle Identity，指紋清單待後端產生。</p></div></section>
+</main>
+
+<script src="appeal-data.js"></script>
+<script>
+const D=window.APPEAL_DATA||[];
+const SECTIONS=['appeal','send','judge','judicial','rotat'];
+function show(id){
+  document.getElementById('home').style.display=id?'none':'';
+  SECTIONS.forEach(s=>document.getElementById(s).classList.toggle('on',s===id));
+  if(location.hash!==(id?'#'+id:''))history.replaceState(null,'',id?'#'+id:location.pathname+location.search);
+  window.scrollTo(0,0);
+}
+document.querySelectorAll('.cell').forEach(c=>c.onclick=()=>show(c.dataset.go));
+document.querySelectorAll('[data-home]').forEach(b=>b.onclick=()=>show(null));
+const start=location.hash.slice(1);
+if(SECTIONS.includes(start))show(start);
+
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+function render(){
+ const q=document.getElementById('q').value.trim(),cat=document.getElementById('cat').value,kind=document.getElementById('kind').value;
+ const r=D.filter(e=>(!cat||e.cat===cat)&&(!kind||(kind==='mail')===(e.emails.length>0))&&(!q||(e.name+e.use).includes(q)));
+ document.getElementById('count').textContent='共 '+r.length+' 筆（總冊 133 筆）';
+ document.getElementById('list').innerHTML=r.map(e=>'<div class="card"><b>'+esc(e.name)+'</b> <span class="mut">'+esc(e.cat)+'</span><br>'+
+  (e.emails.length?'<span class="tag">公開信箱</span>'+e.emails.map(esc).join('、'):'<span class="tag form">表單／專線制</span>')+
+  (e.form?'　<a href="'+esc(e.form)+'" target="_blank" rel="noopener">官方表單</a>':'')+
+  '<div class="mut">'+esc(e.use)+'</div></div>').join('')||'<p class="mut">無符合筆數</p>';}
+['q','cat','kind'].forEach(id=>document.getElementById(id).addEventListener('input',render));render();
+const rc=document.getElementById('rcpt');
+D.filter(e=>e.emails.length).forEach(e=>e.emails.forEach(m=>{const o=document.createElement('option');o.value=m;o.textContent=e.name+' <'+m+'>';rc.appendChild(o)}));
+function draft(){localStorage.setItem('castle-appeal-draft',JSON.stringify({t:document.getElementById('t').value,body:document.getElementById('body').value,rcpt:[...rc.selectedOptions].map(o=>o.value),at:new Date().toISOString()}));
+ document.getElementById('draftMsg').textContent='草稿已存本機 '+new Date().toLocaleString();}
+</script></body></html>
