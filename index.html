@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-Hant"><head><meta charset="utf-8">
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>古堡六宮格｜申訴・爆料・審案平台（marus 六站改寫版）</title>
 <style>
@@ -44,15 +44,15 @@ section{display:none}section.on{display:block}
   padding:.55rem 1.2rem;cursor:pointer;font-size:1rem;min-height:48px;margin:.4rem 0}
 .back:active{border-color:var(--gold)}
 </style></head><body>
-<header><div class="mut">28825252.xyz 古堡內網資源改寫版（未上線・待核准部署）</div>
+<header><div class="mut">viki.pw｜古堡六宮格</div>
 <h1>🏰 古堡六宮格</h1>
 <p>marus 六站集中一網站：申訴・爆料・審案<br>
 <span class="mut">全台申訴管道 133 筆（2026-12-19 查核官方來源）・僅 23 筆有公開信箱，其餘為官方表單制，不編造地址</span></p>
 <div class="card" style="max-width:640px;margin:auto">
 <b>會員登記發送：經 Google 驗證才許可，防濫用</b><br>
 <span id="authState" class="mut">目前狀態：未驗證（後端驗證未接通前，發送功能鎖定）</span><br>
-<a href="https://identity.28825252.xyz/auth/"><button class="act" type="button">以 Castle Identity（Google）驗證</button></a>
-<div class="mut">Google 只確認身分，入內與發送權由古堡決定；驗證完成後由後端開啟發送。</div></div>
+<button class="act" id="googleLogin" type="button">使用 Google 驗證</button>
+<div class="mut" role="status" id="authMsg">尚未驗證。</div></div>
 </header>
 
 <main>
@@ -85,7 +85,7 @@ section{display:none}section.on{display:block}
     <span class="sub">古堡版權防護<br>原創指紋・證據封存</span>
   </button>
 </div>
-<p class="mut" style="text-align:center">點格進入該站功能區。發送與 AI 分析待後端接通，驗證前鎖定，不假稱已開通。</p>
+<p class="mut" style="text-align:center">點格進入該站功能區。發送前須先通過 Google 驗證。</p>
 </div>
 
 <section id="appeal"><button class="back" data-home>← 回六宮格</button>
@@ -103,7 +103,7 @@ section{display:none}section.on{display:block}
 <label>收件機關（僅列有公開信箱者；表單制機關請至「爆料 Web」查詢頁點官方表單）<select id="rcpt" multiple size="8"></select></label>
 <p class="mut">發送須先經 Google 驗證（見頁首）。未驗證前可先「存草稿」於本機瀏覽器；正式發送由古堡後端寄出並留紀錄，防濫用。</p>
 <button class="act" onclick="draft()">存草稿（本機）</button>
-<button class="act" id="sendBtn" disabled title="待 Google 驗證後端接通">登記發送（待驗證開通）</button>
+<button class="act" id="sendBtn" type="button" disabled>登記發送</button>
 <span id="draftMsg" class="mut"></span></div></section>
 
 <section id="judge"><button class="back" data-home>← 回六宮格</button>
@@ -152,4 +152,105 @@ const rc=document.getElementById('rcpt');
 D.filter(e=>e.emails.length).forEach(e=>e.emails.forEach(m=>{const o=document.createElement('option');o.value=m;o.textContent=e.name+' <'+m+'>';rc.appendChild(o)}));
 function draft(){localStorage.setItem('castle-appeal-draft',JSON.stringify({t:document.getElementById('t').value,body:document.getElementById('body').value,rcpt:[...rc.selectedOptions].map(o=>o.value),at:new Date().toISOString()}));
  document.getElementById('draftMsg').textContent='草稿已存本機 '+new Date().toLocaleString();}
+</script>
+<script>
+(() => {
+  'use strict';
+  const site='https://viki.pw';
+  const api='https://identity.28825252.xyz/auth/marus/';
+  const el=id=>document.getElementById(id);
+  const notify=s=>{el('authMsg').textContent=s};
+  const send=el('sendBtn'), login=el('googleLogin');
+  const format=bytes=>btoa(String.fromCharCode(...bytes)).replaceAll('+','-').replaceAll('/','_').replace(/=+$/,'');
+  const random=()=>format(crypto.getRandomValues(new Uint8Array(32)));
+  const valid=s=>/^[\w-]{43}$/.test(s);
+  let session='', expire=0, timer, channel, attempt=0, previous=null, busy=false;
+  function lock(msg) {
+    session=''; expire=0; clearTimeout(timer);
+    send.disabled=true; login.disabled=false;
+    login.textContent='使用 Google 驗證'; notify(msg);
+  }
+  async function call(path,data,auth) {
+    const headers={'Accept':'application/json'};
+    if(data){headers['X-Castle']='1';headers['Content-Type']='application/json'}
+    if(auth)headers.Authorization='Bearer '+auth;
+    const r=await fetch(api+path,{headers,method:data?'POST':'GET',body:data?JSON.stringify(data):undefined,
+      cache:'no-store',credentials:'omit',redirect:'error',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(12000)});
+    if(!r.ok)throw r.status;
+    return r.json();
+  }
+  if(location.origin!==site){lock('請由 viki.pw 正式入口驗證。');login.disabled=true;return}
+  if(location.hash.startsWith('#castle=')){
+    const info=new URLSearchParams(location.hash.slice(1));
+    history.replaceState(null,'','/');
+    const code=info.get('castle'),state=info.get('state');
+    if(!valid(code)||!valid(state)){lock('驗證資料無效，請回原分頁重試。');return}
+    const bridge=new BroadcastChannel('marus-'+state);
+    bridge.onmessage=e=>{if(e.data==='accepted'){bridge.close();notify('驗證完成，請回六宮格原分頁。');window.close()}};
+    bridge.postMessage({code});
+    notify('已返回 viki.pw，正在通知原分頁。');
+    setTimeout(()=>bridge.close(),15000);
+    return;
+  }
+  lock('尚未驗證。可先在本機儲存草稿。');
+  login.onclick=async()=>{
+    if(session){lock('本頁已鎖定，重新發送須再次驗證。');return}
+    const seq=++attempt;
+    if(channel)channel.close();
+    const win=window.open('about:blank','_blank');
+    if(!win){notify('請允許開啟登入視窗後重試。');return}
+    win.opener=null;
+    login.disabled=true;
+    notify('正在確認 Castle Identity 是否可用。');
+    try{
+      const ready=await call('ready');
+      if(ready.site!==site||ready.ready!==true)throw 503;
+      const verifier=random(),state=random();
+      const challenge=format(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(verifier))));
+      channel=new BroadcastChannel('marus-'+state);
+      channel.onmessage=async event=>{
+        if(seq!==attempt||!valid(event.data?.code))return;
+        channel.onmessage=null;
+        try{
+          const result=await call('exchange',{code:event.data.code,verifier});
+          if(seq!==attempt||!valid(result.session)||result.expires_in!==900)throw 401;
+          session=result.session;expire=Date.now()+895000;
+          channel.postMessage('accepted');
+          clearTimeout(timer);
+          timer=setTimeout(()=>lock('驗證已到期，請重新登入。'),895000);
+          login.disabled=false;login.textContent='鎖定發送';
+          send.disabled=false;notify('已通過 Google 驗證，可登記發送。');
+          show('send');
+        }catch{lock('驗證未完成，請重新登入。')}
+        finally{channel.close()}
+      };
+      win.location.replace('https://identity.28825252.xyz/auth/?app=marus#'+new URLSearchParams({state,challenge}));
+      notify('請在新視窗完成 Google 登入。');
+      timer=setTimeout(()=>{++attempt;channel.close();lock('登入逾時，請重試。')},300000);
+    }catch{win.close();lock('驗證服務暫時無法使用，發送已鎖定，仍可儲存草稿。')}
+  };
+  send.onclick=async()=>{
+    if(busy)return;
+    if(!session||Date.now()>=expire){lock('請先完成 Google 驗證。');return}
+    const title=el('t').value.trim(),body=el('body').value.trim();
+    const recipients=[...el('rcpt').selectedOptions].map(o=>o.value);
+    const status=s=>{el('draftMsg').textContent=s};
+    if(!title||!body||title.length>180||body.length>12000||!recipients.length||recipients.length>5){
+      status('請填寫標題與內容，並選擇 1 至 5 個收件信箱。');return;
+    }
+    if(!window.confirm('確認將這份申訴交由後端登記發送？'))return;
+    const fingerprint=JSON.stringify({title,body,recipients});
+    if(previous?.fingerprint!==fingerprint)previous={fingerprint,id:random()};
+    busy=true;send.disabled=true;
+    try{
+      const result=await call('register',{title,body,recipients,request_id:previous.id},session);
+      if(result.registered!==true||!/^[\w-]{1,64}$/.test(result.receipt))throw 503;
+      status('已登記，收據編號 '+result.receipt+'。請以寄送結果為準。');
+    }catch(e){
+      if(e===401||e===403)lock('驗證狀態失效，請重新登入。');
+      status(e===400?'表單未通過檢查，請核對內容。':'尚未確認登記，請保留草稿。');
+    }finally{busy=false;send.disabled=!session||Date.now()>=expire}
+  };
+  window.addEventListener('pagehide',()=>{++attempt;channel?.close();lock('請重新驗證。')});
+})();
 </script></body></html>
